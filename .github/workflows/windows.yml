@@ -11,7 +11,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Compilar e testar interface e cursores no Windows
         shell: powershell
-        run: .\tests\Testar.ps1
+        run: |
+          $tokens = $null; $errors = $null
+          $test = [Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'tests/Testar.txt').Path, [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { throw ($errors | Out-String) }
+          & $test.GetScriptBlock()
       - name: Guardar imagens e resultados
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

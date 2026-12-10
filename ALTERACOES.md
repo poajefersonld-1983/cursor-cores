@@ -1,3 +1,9 @@
+# Versão 1.2.0
+
+- Opção **Mostrar nuvem azul no ponteiro** com o halo medido no Computer Use.
+- O halo acompanha o ponteiro e a opção fica salva de forma independente da cor, do formato e do tamanho.
+- Scripts de instalação, compilação e testes distribuídos em arquivos `.txt`.
+
 # Versão de 1º de novembro de 2026
 
 - Tamanhos 24, 32, 40, 48, 56 e 64 px; padrão de 32 px em configurações novas.

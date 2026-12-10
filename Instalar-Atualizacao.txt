@@ -17,6 +17,7 @@ if (([IO.Path]::GetFullPath($origem)) -ne ([IO.Path]::GetFullPath($destino))) {
 }
 $startup = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Microsoft\Windows\CurrentVersion\Run')
 $monitorAtivo = $false
+$haloAtivo = $false
 try {
     foreach ($nome in $startup.GetValueNames()) {
         $valor = [string]$startup.GetValue($nome)
@@ -24,8 +25,10 @@ try {
             $monitorAtivo = $true
             $startup.DeleteValue($nome,$false)
         }
+        if ($nome -eq 'CursorCoresHalo') { $haloAtivo = $true }
     }
     if ($monitorAtivo) { $startup.SetValue('CursorCores','"'+$destino+'" --guard') }
+    if ($haloAtivo) { $startup.SetValue('CursorCoresHalo','"'+$destino+'" --halo') }
 } finally { $startup.Dispose() }
 $shell = New-Object -ComObject WScript.Shell
 $atalho = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Cursor Cores.lnk'))
@@ -33,7 +36,8 @@ $atalho.TargetPath = $destino
 $atalho.WorkingDirectory = $PastaDestino
 $atalho.IconLocation = $destino
 $atalho.Save()
-if ($monitorAtivo) { Start-Process -FilePath $destino -ArgumentList '--guard' }
+if ($monitorAtivo) { Start-Process -FilePath $destino -ArgumentList '--guard' -WindowStyle Hidden }
+if ($haloAtivo) { Start-Process -FilePath $destino -ArgumentList '--halo' -WindowStyle Hidden }
 Start-Process -FilePath $destino
 Write-Host "Cursor Cores atualizado e aberto: $destino"
-Write-Host 'Escolha 32 ou 40 px e clique em Aplicar. Cor e formato anteriores foram preservados.'
+Write-Host 'As preferências existentes foram preservadas.'

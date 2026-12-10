@@ -6,13 +6,22 @@ Aplicativo portátil para escolher **formato, cor e tamanho do cursor**, com pr�
 
 Abra a [versão mais recente](https://github.com/poajefersonld-1983/cursor-cores/releases/latest) e baixe **Cursor.Cores.exe** ou o pacote ZIP completo. Dentro do ZIP, o arquivo se chama `Cursor Cores.exe`. O executável contém os cursores e o monitor; não precisa da pasta `Base` para funcionar. Requer .NET Framework 4.x no Windows.
 
+Para KDE Plasma ou GNOME, baixe o [pacote Linux para Debian e Fedora](https://github.com/poajefersonld-1983/cursor-cores/releases/latest/download/Cursor-Cores-Fedora-KDE.zip).
+
 Para atualizar a versão que você já usa:
 
 1. Feche a janela antiga e encerre o monitor pelo ícone Cursor Cores na bandeja.
 2. Substitua seu `Cursor Cores.exe` pelo novo arquivo baixado.
 3. Abra o novo programa, escolha **32 ou 40 px** e clique em **Aplicar**.
 
-Também há um instalador opcional no pacote: `Instalar-Atualizacao.ps1`. Ele instala para o usuário atual, atualiza o atalho do menu Iniciar e preserva as preferências e backups. Não precisa de administrador. Antes de usá-lo, extraia o ZIP completo, mantendo o script ao lado do executável.
+O pacote também inclui `Instalar-Atualizacao.txt` para instalação no usuário atual. Ele atualiza o atalho do menu Iniciar e preserva preferências e backups. Extraia o ZIP completo e execute no PowerShell a partir da pasta extraída:
+
+```powershell
+$tokens = $null; $erros = $null
+$instalador = [Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'Instalar-Atualizacao.txt').Path, [ref]$tokens, [ref]$erros)
+if ($erros.Count) { throw ($erros | Out-String) }
+& $instalador.GetScriptBlock()
+```
 
 ## O ajuste dos tamanhos
 
@@ -32,6 +41,7 @@ As imagens são geradas pelo próprio programa durante os testes nativos Windows
 - Dez cores predefinidas e escolha de cor personalizada.
 - Prévia pelo mesmo renderizador usado para gerar o ponteiro aplicado.
 - Persistência da cor, formato e tamanho escolhidos.
+- **Mostrar nuvem azul no ponteiro** ativa imediatamente o halo medido no Computer Use. A opção funciona com a janela fechada e fica salva para os próximos logins.
 - Monitor na bandeja para reaplicar o tamanho quando o Windows recarregar os cursores.
 - Monitor com instância única por usuário e inicialização no próximo login após aplicar.
 - Respeito a cursores temporariamente ocultos: o monitor não chama ShowCursor nem tenta revelá-los.
@@ -46,8 +56,10 @@ A função de agitar para ampliar não faz parte deste aplicativo. Aplicativos e
 A pasta `Base` é necessária apenas para compilar:
 
 ```powershell
-.\compilar.ps1
-.\tests\Testar.ps1
+$tokens = $null; $erros = $null
+$teste = [Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'tests/Testar.txt').Path, [ref]$tokens, [ref]$erros)
+if ($erros.Count) { throw ($erros | Out-String) }
+& $teste.GetScriptBlock()
 ```
 
 O script usa o compilador .NET Framework do Windows e incorpora os cursores ao executável. Os testes verificam a interface, o padrão de 32 px, preferências antigas, os 13 desenhos em três cores, quadros animados e dimensões efetivamente carregadas pelo Windows. Também verificam o leitor de preferências do monitor e executam as verificações do `.exe` completo em uma pasta temporária, sem arquivos externos.
@@ -63,7 +75,7 @@ Comandos de diagnóstico, sem aplicar cursores:
 
 `--verify` valida 102 arquivos usando o carregador nativo. `--test-persistence` verifica os seis tamanhos no leitor do monitor. `--stop-guard` encerra o monitor e desativa sua inicialização automática.
 
-O script `Atualizar.ps1` continua disponível para aplicar apenas o ajuste de tamanhos a uma pasta de fontes anterior, usando o monitor e o compilador que já existam nela. Para instalar a versão completa publicada aqui, prefira o novo executável.
+O script `Atualizar.txt` aplica o ajuste histórico dos tamanhos em pastas de fontes antigas. A versão completa com o halo está nos arquivos da versão mais recente.
 
 ## Base visual
 

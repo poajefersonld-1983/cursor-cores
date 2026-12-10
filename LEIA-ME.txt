@@ -34,6 +34,8 @@ O aplicativo altera apenas a cor e o tamanho. A função de agitar para ampliar
 continua sendo gerenciada pelo ShakeCursor do projeto Cursor Fedora.
 
 Código-fonte: CursorCores.cs, PointerStyles.cs e CursorPersistence.cs
-Compilar: execute compilar.ps1 no PowerShell.
+Nuvem azul: marque “Mostrar nuvem azul no ponteiro” para ativar o halo do
+Computer Use. A opção é imediata e fica salva para os próximos logins.
+Compilar: consulte no README.md como executar o arquivo de teste em PowerShell.
 Verificação: execute o aplicativo com --verify. Gera e valida 102 arquivos
 usando o carregador de cursores do Windows, sem alterar o cursor ativo.
