@@ -1,6 +1,6 @@
-﻿CURSOR CORES
+﻿CURSOR CORES v2.0
 
-Abra "Cursor Cores.exe", escolha formato, cor e tamanho e clique em Aplicar.
+Abra "Cursor Cores.exe", escolha formato, cor e tamanho e clique em "Aplicar e salvar".
 São 13 formatos para o ponteiro principal: Clássica, Moderna, Compacta,
 Alongada, Larga, Contorno, Chevron, Triângulo, Diamante, Mira, Círculo, Gota
 e Computer Use (original). Este último seleciona preto com contorno branco;
@@ -11,31 +11,36 @@ Nos formatos Mira, Círculo e Diamante, o ponto de clique fica no centro;
 nos demais, fica na ponta superior. Os outros cursores mantêm a base Bibata.
 O aplicativo lembra a última cor, tamanho e formato aplicados.
 "Outra cor..." permite escolher qualquer cor, inclusive por valores RGB.
-Tamanhos disponíveis: 24, 32, 40, 48, 56 e 64 pixels.
-O padrão para uma configuração nova é 32 pixels. Preferências antigas são preservadas.
+Tamanhos padrão calibrados: Pequeno (24 px), Intermediário (32 px — padrão
+do Windows), Médio (40 px) e Grande (48 px). Tamanhos personalizados salvos
+anteriormente continuam preservados.
+
 Ao aplicar, um monitor leve fica na bandeja para manter o tamanho escolhido
 quando o Windows recarrega os cursores. A janela pode ser fechada.
-O monitor inicia no próximo login do usuário. Não precisa de administrador.
-Clique com o botão direito no ícone Cursor Cores da bandeja para abrir o app
+O monitor inicia no próximo login do usuário via tarefa agendada (sem precisar
+de administrador).
+Clique com o botão direito no ícone Cursor Cores da bandeja para abrir o app,
+trocar o tamanho rapidamente, reaplicar o cursor, ligar/desligar a nuvem azul
 ou encerrar o monitor e desativar sua inicialização automática.
-Restaurar anterior também encerra o monitor e desativa sua inicialização.
+"Restaurar anterior" recupera os cursores configurados antes da primeira
+aplicação deste aplicativo, encerra o monitor e desativa sua inicialização.
 O monitor respeita cursores temporariamente invisíveis do Computer Use.
 
-"Restaurar anterior" recupera os cursores configurados antes da primeira
-aplicação deste aplicativo. O backup fica em %LOCALAPPDATA%\CursorCores.
-Os temas gerados ficam nesse mesmo diretório local para não depender da
-disponibilidade do Google Drive depois de aplicados.
+Marque "Mostrar nuvem azul no ponteiro" para ativar o halo do Computer Use.
+A alteração é imediata, fica salva para os próximos logins e acompanha o
+ponteiro acima de todos os aplicativos abertos e da barra de tarefas.
+Desmarque para desligar.
 
-Base visual: Bibata Modern Amber v2.0.6, de ful1e5, copiado do projeto
-Cursor Fedora do usuário. Projeto original: https://github.com/ful1e5/Bibata_Cursor
-Todos os arquivos Base estão incorporados ao executável. Para usar ou copiar para outro computador Windows, basta levar Cursor Cores.exe. A pasta Base é necessária apenas para recompilar.
+Os temas gerados e backups ficam em %LOCALAPPDATA%\CursorCores, com log em
+%LOCALAPPDATA%\CursorCores\monitor.log.
 
-O aplicativo altera apenas a cor e o tamanho. A função de agitar para ampliar
-continua sendo gerenciada pelo ShakeCursor do projeto Cursor Fedora.
+Base visual: Bibata Modern Amber v2.0.6, de ful1e5.
+Projeto original: https://github.com/ful1e5/Bibata_Cursor
+Todos os arquivos Base estão incorporados ao executável. Para usar em outro
+computador Windows, basta levar Cursor Cores.exe. A pasta Base é necessária
+apenas para recompilar.
 
-Código-fonte: CursorCores.cs, PointerStyles.cs e CursorPersistence.cs
-Nuvem azul: marque “Mostrar nuvem azul no ponteiro” para ativar o halo do
-Computer Use. A opção é imediata e fica salva para os próximos logins.
-Compilar: consulte no README.md como executar o arquivo de teste em PowerShell.
-Verificação: execute o aplicativo com --verify. Gera e valida 102 arquivos
-usando o carregador de cursores do Windows, sem alterar o cursor ativo.
+Código-fonte: CursorCores.cs, PointerStyles.cs, CursorPersistence.cs e AssemblyInfo.cs.
+Compilar: execute compilar.txt no PowerShell.
+Verificação: execute o aplicativo com --verify (valida 68 arquivos pelo
+carregador nativo do Windows, sem alterar o cursor ativo).

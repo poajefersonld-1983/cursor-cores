@@ -1,3 +1,11 @@
+# Versão 2.0
+
+- **Nuvem azul sempre no topo:** a janela do halo agora é criada com `WS_EX_TOPMOST`, detecta perda da prioridade Z-order e reforça `HWND_TOPMOST` periodicamente (`EnsureTopMost`), acompanhando o cursor acima de todos os aplicativos abertos e da barra de tarefas.
+- **Tamanhos calibrados:** quatro opções calibradas para o Windows (**Pequeno · 24 px**, **Intermediário · 32 px (Windows padrão)**, **Médio · 40 px** e **Grande · 48 px**) com proporção visual ajustada (`ContentSize` e escala 0,85 nos cursores base) e preservação automática de tamanhos personalizados antigos.
+- **Monitor aprimorado na bandeja:** menu rápido na bandeja para alternar tamanhos, reaplicar imediatamente, ligar/desligar a nuvem azul e abrir ou encerrar o monitor.
+- **Persistência reforçada:** inicialização via tarefa agendada no logon (`CursorCores`), backup de preferências (`preferencias.bak.txt` + registro), proteção contra sobrescrita por tema (`Custom.theme`), remoção de override de acessibilidade e suporte a Per-Monitor DPI v2.
+- Ícone oficial (`CursorCores.ico`) incorporado ao executável.
+
 # Versão 1.2.0
 
 - Opção **Mostrar nuvem azul no ponteiro** com o halo medido no Computer Use.

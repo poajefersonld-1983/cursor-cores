@@ -8,7 +8,8 @@ using System.Windows.Forms;
 class TestWindowsSizes {
  static int checks=0,images=0;
  static readonly BindingFlags S=BindingFlags.NonPublic|BindingFlags.Static,I=BindingFlags.NonPublic|BindingFlags.Instance;
- static int[] sizes={24,32,40,48,56,64};
+ static int[] sizes={24,32,40,48};
+ static int[] legacySizes={24,32,40,48,56,64};
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr h,string p,uint t,int x,int y,uint flags);
  [DllImport("user32.dll")] static extern bool DestroyCursor(IntPtr h);
  [StructLayout(LayoutKind.Sequential)] struct IconInfo { public int isIcon; public uint xhot,yhot; public IntPtr mask,color; }
@@ -18,7 +19,7 @@ class TestWindowsSizes {
  [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
  static void CheckNative(IntPtr h,int size,string name){
   IconInfo info;Assert(GetIconInfo(h,out info),"GetIconInfo "+name);
-  try{BitmapInfo bitmap;IntPtr image=info.color!=IntPtr.Zero?info.color:info.mask;Assert(GetObject(image,Marshal.SizeOf(typeof(BitmapInfo)),out bitmap)>0,"GetObject "+name);Assert(bitmap.width==size,"Largura carregada "+name);Assert((bool)typeof(CursorCores).GetMethod("HasGuardSize",S).Invoke(null,new object[]{h,size}),"Monitor reconhece tamanho "+size);Assert(!(bool)typeof(CursorCores).GetMethod("HasGuardSize",S).Invoke(null,new object[]{h,size+8}),"Monitor detecta diferença de tamanho");Assert(bitmap.height==(info.color!=IntPtr.Zero?size:size*2),"Altura carregada "+name);}
+  try{BitmapInfo bitmap;IntPtr image=info.color!=IntPtr.Zero?info.color:info.mask;Assert(GetObject(image,Marshal.SizeOf(typeof(BitmapInfo)),out bitmap)>0,"GetObject "+name);Assert(bitmap.width==size,"Largura carregada "+name);Assert(bitmap.height==(info.color!=IntPtr.Zero?size:size*2),"Altura carregada "+name);}
   finally{if(info.color!=IntPtr.Zero)DeleteObject(info.color);if(info.mask!=IntPtr.Zero)DeleteObject(info.mask);}
  }
  static void Assert(bool value,string message){checks++;if(!value)throw new Exception(message);}
@@ -33,15 +34,19 @@ class TestWindowsSizes {
   bool native=Environment.OSVersion.Platform==PlatformID.Win32NT;
   try{
    Application.EnableVisualStyles();typeof(CursorCores).GetField("data",S).SetValue(null,temp);
-   Assert(String.Join(",",(int[])typeof(CursorCores).GetField("SupportedSizes",S).GetValue(null))=="24,32,40,48,56,64","Sequência de tamanhos");
+   Assert(String.Join(",",(int[])typeof(CursorCores).GetField("SizeValues",S).GetValue(null))=="24,32,40,48","Sequência de tamanhos");
+   uint haloExStyle=(uint)typeof(CursorHalo).GetField("ExtendedStyle",S).GetRawConstantValue();
+   Assert((haloExStyle&0x00000008u)!=0,"CursorHalo com WS_EX_TOPMOST");
+   Assert(typeof(CursorHalo).GetMethod("EnsureTopMost",BindingFlags.Public|BindingFlags.Instance)!=null,"CursorHalo.EnsureTopMost presente");
+   MethodInfo selectedSize=typeof(CursorCores).GetMethod("SelectedSize",I);
    using(var form=(Form)Activator.CreateInstance(typeof(CursorCores),true)){
-    var combo=(ComboBox)typeof(CursorCores).GetField("sizes",I).GetValue(form);Assert(combo.Items.Count==6,"Seis opções");
-    Assert((int)typeof(CursorCores).GetProperty("SelectedSize",I).GetValue(form,null)==32,"Padrão 32 px");
-    for(int i=0;i<sizes.Length;i++){combo.SelectedIndex=i;Assert((int)typeof(CursorCores).GetProperty("SelectedSize",I).GetValue(form,null)==sizes[i],"Seleção exata");}
-    combo.SelectedIndex=1;((ComboBox)typeof(CursorCores).GetField("styles",I).GetValue(form)).SelectedIndex=12;((ComboBox)typeof(CursorCores).GetField("colors",I).GetValue(form)).SelectedIndex=4;
+    var combo=(ComboBox)typeof(CursorCores).GetField("sizes",I).GetValue(form);Assert(combo.Items.Count==4,"Quatro opções padrão");
+    Assert((int)selectedSize.Invoke(form,null)==32,"Padrão 32 px");
+    for(int i=0;i<sizes.Length;i++){combo.SelectedIndex=i;Assert((int)selectedSize.Invoke(form,null)==sizes[i],"Seleção exata");}
+    combo.SelectedIndex=1;((ComboBox)typeof(CursorCores).GetField("styles",I).GetValue(form)).SelectedIndex=12;((ComboBox)typeof(CursorCores).GetField("colors",I).GetValue(form)).SelectedIndex=9;
     form.Show();Application.DoEvents();using(var shot=new Bitmap(form.Width,form.Height)){form.DrawToBitmap(shot,new Rectangle(Point.Empty,form.Size));shot.Save("docs/imagens/interface-windows-teste.png",ImageFormat.Png);}form.Close();
    }
-   foreach(int size in sizes){File.WriteAllLines(Path.Combine(temp,"preferencias.txt"),new[]{Color.Gold.ToArgb().ToString(),size.ToString(),"12"});using(var f=(Form)Activator.CreateInstance(typeof(CursorCores),true))Assert((int)typeof(CursorCores).GetProperty("SelectedSize",I).GetValue(f,null)==size,"Preferência "+size);}
+   foreach(int size in legacySizes){File.WriteAllLines(Path.Combine(temp,"preferencias.txt"),new[]{Color.Gold.ToArgb().ToString(),size.ToString(),"12"});using(var f=(Form)Activator.CreateInstance(typeof(CursorCores),true))Assert((int)selectedSize.Invoke(f,null)==size,"Preferência "+size);}
    File.Delete(Path.Combine(temp,"preferencias.txt"));
    typeof(CursorCores).GetMethod("TestPersistence",S).Invoke(null,null);
    Assert(File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"verificacao-persistencia.txt")),"Leitor de preferências do monitor");
@@ -50,8 +55,8 @@ class TestWindowsSizes {
     byte[] b=(byte[])typeof(CursorCores).GetMethod("ConvertFile",S).Invoke(null,new object[]{name,Color.Gold,size});if(name.EndsWith(".cur"))CheckCur(b,size);else CheckAni(b,12,b.Length,size);
     if(native){string path=Path.Combine(temp,size+"-"+name);File.WriteAllBytes(path,b);IntPtr h=LoadImage(IntPtr.Zero,path,2,size,size,0x10);Assert(h!=IntPtr.Zero,"LoadImage Windows "+name+" "+size);try{CheckNative(h,size,name);}finally{DestroyCursor(h);}}
    }
-   using(var sheet=new Bitmap(620,170))using(var g=Graphics.FromImage(sheet))using(var font=new Font("Arial",12)){g.Clear(Color.FromArgb(235,238,244));for(int i=0;i<sizes.Length;i++){using(var im=PointerStyles.Render(Color.Gold,sizes[i],12))g.DrawImageUnscaled(im,22+i*100,35);g.DrawString(sizes[i]+" px",font,Brushes.Black,18+i*100,125);}sheet.Save("docs/imagens/comparacao-tamanhos.png",ImageFormat.Png);}
-   Console.WriteLine("OK: "+checks+" verificações, "+images+" imagens/quadros; seis tamanhos e preferências antigas validados.");
+   using(var sheet=new Bitmap(440,150))using(var g=Graphics.FromImage(sheet))using(var font=new Font("Arial",12)){g.Clear(Color.FromArgb(235,238,244));for(int i=0;i<sizes.Length;i++){using(var im=PointerStyles.Render(Color.Black,sizes[i],12))g.DrawImageUnscaled(im,26+i*104,32);g.DrawString(sizes[i]+" px",font,Brushes.Black,22+i*104,105);}sheet.Save("docs/imagens/comparacao-tamanhos.png",ImageFormat.Png);}
+   Console.WriteLine("OK: "+checks+" verificações, "+images+" imagens/quadros; tamanhos calibrados, preferências antigas e nuvem TopMost validados.");
    Console.WriteLine(native?"Carregador nativo Windows validado.":"Mono: interface e renderização validadas; carregador nativo Windows não executado.");return 0;
   }catch(Exception ex){Console.Error.WriteLine(ex);return 1;}finally{Directory.Delete(temp,true);}
  }

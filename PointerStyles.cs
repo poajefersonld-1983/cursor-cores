@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -7,8 +7,15 @@ using System.Drawing.Drawing2D;
 static class PointerStyles {
  public static readonly string[] Names={"Clássica","Moderna","Compacta","Alongada","Larga","Contorno","Chevron","Triângulo","Diamante","Mira","Círculo","Gota","Computer Use (original)"};
  static PointF[] Points(params float[] xy){var p=new PointF[xy.Length/2];for(int i=0;i<p.Length;i++)p[i]=new PointF(xy[i*2],xy[i*2+1]);return p;}
- public static Point Hotspot(int style,int size){if(style==12)return new Point((int)Math.Round(size*0.125),(int)Math.Round(size*0.125));return style>=8&&style<=10?new Point(size/2,size/2):new Point((int)Math.Round(size*0.125),(int)Math.Round(size*0.094));}
+ public static int ContentSize(int style,int size){double scale=style==12?0.5625:0.65;return Math.Max(8,(int)Math.Round(size*scale));}
+ public static Point Hotspot(int style,int size){size=ContentSize(style,size);if(style==12)return new Point((int)Math.Round(size*0.125),(int)Math.Round(size*0.125));return style>=8&&style<=10?new Point(size/2,size/2):new Point((int)Math.Round(size*0.125),(int)Math.Round(size*0.094));}
  public static Bitmap Render(Color color,int size,int style){
+  using(var content=RenderContent(color,ContentSize(style,size),style)){
+   var result=new Bitmap(size,size,PixelFormat.Format32bppArgb);
+   using(var g=Graphics.FromImage(result)){g.DrawImageUnscaled(content,0,0);}return result;
+  }
+ }
+ static Bitmap RenderContent(Color color,int size,int style){
   style=Math.Max(0,Math.Min(Names.Length-1,style));
   using(var large=new Bitmap(size*8,size*8,PixelFormat.Format32bppArgb)){
    using(var g=Graphics.FromImage(large)){
@@ -35,7 +42,7 @@ static class PointerStyles {
       case 11:
        using(var path=new GraphicsPath()){path.AddBezier(4,3,5,13,5,24,16,27);path.AddBezier(16,27,32,26,28,15,4,3);path.CloseFigure();g.FillPath(b,path);g.DrawPath(edge,path);}break;
       case 12:
-       using(var path=ComputerUsePath())using(var outline=new Pen(Color.White,1.25f)){
+       using(var path=ComputerUsePath())using(var outline=new Pen(Color.White,2f)){
         outline.LineJoin=LineJoin.Round;outline.StartCap=LineCap.Round;outline.EndCap=LineCap.Round;
         g.FillPath(b,path);g.DrawPath(outline,path);
        }break;
